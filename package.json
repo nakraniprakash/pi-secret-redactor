@@ -1,0 +1,41 @@
+{
+  "name": "pi-secret-redactor",
+  "version": "0.1.0",
+  "description": "Pi extension that keeps secrets out of AI coding sessions: blocks commands that print .env files and dotfiles, and redacts API keys, tokens and passwords from tool output before the model sees it.",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "secrets",
+    "redaction",
+    "security"
+  ],
+  "license": "MIT",
+  "author": "Prakash Nakrani",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nakraniprakash/pi-secret-redactor.git"
+  },
+  "homepage": "https://github.com/nakraniprakash/pi-secret-redactor#readme",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "files": [
+    "index.ts",
+    "core.ts",
+    "sources.ts",
+    "README.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": [
+      "./index.ts"
+    ]
+  },
+  "scripts": {
+    "test": "node --test *.test.ts"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  }
+}
