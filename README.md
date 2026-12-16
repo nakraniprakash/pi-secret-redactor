@@ -23,7 +23,13 @@ The footer shows `🔒 N`, the number of secret values it found on your machine 
 pi install git:github.com/nakraniprakash/pi-secret-redactor
 ```
 
-Requires Node.js 22.18 or newer.
+No setup needed. Other options:
+
+```sh
+pi -e git:github.com/nakraniprakash/pi-secret-redactor             # try it for one run without installing
+pi install git:github.com/nakraniprakash/pi-secret-redactor@v0.1.0 # pin a release
+pi install --local git:github.com/nakraniprakash/pi-secret-redactor # this project only (.pi/settings.json)
+```
 
 ## How it works
 
@@ -68,6 +74,8 @@ This is a safety net, not a guarantee.
 ```sh
 npm test
 ```
+
+The tests need Node.js 22.18 or newer, which runs `.ts` files directly.
 
 `no-real-secrets.test.ts` fails if any file in this package contains a real secret from your machine,
 whole, split into `"a" + "b"` parts, or as a 12-character fragment. To also check secrets from `.env` files
