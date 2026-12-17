@@ -402,6 +402,22 @@ export function checkRead(path: string, ctx: PathContext): GateDecision {
   return isSecretPath(path, ctx) ? { kind: "block", reason: blockReason(path) } : ALLOW
 }
 
+/**
+ * Blocks writing a redaction marker over real content: the agent saw `[REDACTED:…]` in its context and
+ * would save that literal over the real secret. Allowed when the replaced text already has as many markers.
+ */
+export function checkWrite(newText: string, oldText: string): GateDecision {
+  const count = (t: string): number => t.split("[REDACTED:").length - 1
+  if (count(newText) <= count(oldText)) return ALLOW
+  return {
+    kind: "block",
+    reason:
+      "secret-guard: blocked — this write contains a [REDACTED:…] marker, which would overwrite the real secret " +
+      "with the placeholder. Keep the original value: edit only the lines around it (edit tool with a small " +
+      "oldText that excludes the secret), or ask the user to set the value.",
+  }
+}
+
 /** Commands that print a file argument to stdout. `read` covers rtk's `rtk read`. */
 const PRINTERS = new Set([
   "cat", "bat", "batcat", "less", "more", "most", "head", "tail", "tac", "nl", "strings", "xxd", "od",

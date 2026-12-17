@@ -35,7 +35,7 @@ pi install --local git:github.com/nakraniprakash/pi-secret-redactor # this proje
 
 | Pi hook       | What it does |
 |---------------|--------------|
-| `tool_call`   | Blocks `read` of a secret file, and shell commands that would print one (`cat`, `head`, `sed -n`, `jq`, `diff`, …) or dump the environment. Fails closed: if the check throws, the call is blocked. |
+| `tool_call`   | Blocks `read` of a secret file, and shell commands that would print one (`cat`, `head`, `sed -n`, `jq`, `diff`, …) or dump the environment. Also blocks `write`/`edit` calls that would save a `[REDACTED:…]` marker over the real value. Fails closed: if the check throws, the call is blocked. |
 | `tool_result` | Redacts the output of every tool before the model sees it or the session saves it. Fails closed: if redaction throws, the output is withheld. |
 | `message_end` | Redacts user messages, `!command` output and custom messages before they are saved. |
 | `context`     | Redacts every message again right before each model request. If that fails, the request is aborted. |

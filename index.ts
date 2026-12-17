@@ -8,7 +8,9 @@
 // Logic: ./core.ts (pure, tested in ./core.test.ts). Known secret values: ./sources.ts.
 // Type-only Pi imports keep load fast.
 
+import { readFileSync } from "node:fs"
 import { homedir } from "node:os"
+import { resolve } from "node:path"
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent"
 import * as Core from "./core.ts"
 import { loadKnownSecrets } from "./sources.ts"
@@ -21,7 +23,29 @@ function stringField(input: unknown, key: string): string | undefined {
   return typeof value === "string" ? value : undefined
 }
 
+function existing(path: string | undefined, cwd: string): string {
+  if (path === undefined) return ""
+  try {
+    return readFileSync(resolve(cwd, path), "utf8")
+  } catch {
+    return "" // new file
+  }
+}
+
 function gate(toolName: string, input: unknown, ctx: Core.PathContext): Core.GateDecision {
+  if (toolName === "write") {
+    const content = stringField(input, "content") ?? ""
+    return Core.checkWrite(content, existing(stringField(input, "path"), ctx.cwd))
+  }
+  if (toolName === "edit") {
+    const edits: unknown = typeof input === "object" && input !== null ? Reflect.get(input, "edits") : undefined
+    const list = Array.isArray(edits) ? edits : [input] // legacy single oldText/newText
+    for (const e of list) {
+      const d = Core.checkWrite(stringField(e, "newText") ?? "", stringField(e, "oldText") ?? "")
+      if (d.kind === "block") return d
+    }
+    return { kind: "allow" }
+  }
   const path = toolName === "read" ? stringField(input, "path") : undefined
   if (path !== undefined) return Core.checkRead(path, ctx)
   const command = stringField(input, "command") // bash, and any tool that runs a shell command

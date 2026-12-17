@@ -219,3 +219,13 @@ describe("checkRead", () => {
     assert.equal(Core.checkRead("src/index.ts", ctx).kind, "allow")
   })
 })
+
+describe("checkWrite — redaction markers", () => {
+  it("blocks writing a marker over real content", () => {
+    assert.equal(Core.checkWrite("KEY=[REDACTED:assignment]", "KEY=abc").kind, "block")
+  })
+  it("allows text without new markers", () => {
+    assert.equal(Core.checkWrite("KEY=abc", "").kind, "allow")
+    assert.equal(Core.checkWrite("a [REDACTED:jwt] b", "[REDACTED:jwt]").kind, "allow")
+  })
+})
